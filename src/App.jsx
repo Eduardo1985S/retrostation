@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AdSlot } from './ads.jsx';
 
 // status: ready = jogável agora · experimental = core existe, mas exige
 // threads/BIOS e pode falhar · soon = ainda sem core viável no navegador
@@ -342,6 +343,8 @@ export default function App() {
         </div>
       </section>
 
+      <AdSlot position="top" />
+
       <section
         id="carregar"
         className={`dropzone ${dragging ? 'dragging' : ''}`}
@@ -463,8 +466,29 @@ export default function App() {
         </article>
       </section>
 
+      <section className="faq">
+        <h2>Perguntas frequentes</h2>
+        <details><summary>Preciso instalar alguma coisa pra jogar?</summary>
+          <p>Não. O emulador roda inteiro no navegador usando WebAssembly. É só abrir o site, escolher o console e carregar o arquivo do jogo.</p></details>
+        <details><summary>Meu jogo é enviado pra algum servidor?</summary>
+          <p>Não. O arquivo fica guardado só no seu aparelho, no armazenamento local do navegador, junto com os saves. Se você limpar os dados do site, a biblioteca local some — exporte os saves pelo menu do emulador antes.</p></details>
+        <details><summary>Quais consoles funcionam melhor?</summary>
+          <p>Os de 8 e 16 bits (NES, Master System, Mega Drive, Super Nintendo, Game Boy) rodam lisos em praticamente qualquer aparelho. Nintendo 64, DS e PlayStation pedem um celular ou computador mais forte. PSP, Saturn e Sega CD estão como experimentais, e PS2/MSX ainda não têm emulação viável no navegador.</p></details>
+        <details><summary>Dá pra jogar com controle?</summary>
+          <p>Dá. Controle USB ou Bluetooth é reconhecido pelo navegador; no celular, o próprio emulador mostra os botões na tela. Clique na tela do jogo pra o teclado responder, e o mapeamento pode ser ajustado no menu do player.</p></details>
+        <details><summary>O site distribui jogos?</summary>
+          <p>Não. O RetroStation é só o emulador: ele roda o arquivo que você carregar do seu aparelho. Na seção de jogos do site só entram homebrews e criações com permissão de distribuição.</p></details>
+      </section>
+
+      <AdSlot position="bottom" />
+
       <footer>
         <span>Feito com React (Vite) + EmulatorJS (RetroArch/WebAssembly) rodando num iframe isolado, do jeito que a documentação recomenda pra SPA. Fotos dos consoles: Wikimedia Commons (créditos no repositório).</span>
+        <nav className="footer-links">
+          <a href="/sobre.html">Sobre</a>
+          <a href="/privacidade.html">Privacidade</a>
+          <a href="/termos.html">Termos de uso</a>
+        </nav>
       </footer>
     </main>
   );
