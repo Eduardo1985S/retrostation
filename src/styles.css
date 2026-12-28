@@ -123,6 +123,16 @@ footer { color: var(--muted); text-align: center; font-size: 0.88rem; line-heigh
 .badge.experimental { color: #ffd97d; }
 .badge.soon { color: #c9c9d4; }
 
+.wii-panel { background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; padding: 1rem 1.2rem; display: grid; gap: 1rem; }
+.wii-panel h2 .badge { position: static; }
+.wii-caps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; }
+.wii-caps li { border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 0.9rem; display: grid; gap: 0.25rem; }
+.wii-caps li.ok strong { color: #4ade80; }
+.wii-caps li.missing strong { color: #f87171; }
+.wii-caps span { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+.wii-stage { border: 1px dashed var(--border); border-radius: 14px; padding: 1.2rem; display: grid; gap: 0.6rem; justify-items: center; text-align: center; }
+.wii-stage span { color: var(--muted); line-height: 1.5; max-width: 560px; }
+.wii-error { color: #f87171 !important; }
 .ad-slot { display: grid; gap: 0.3rem; }
 .ad-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
 .faq { background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; padding: 1rem 1.2rem; }

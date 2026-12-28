@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdSlot } from './ads.jsx';
+import { WiiPanel } from './wii.jsx';
 
 // status: ready = jogável agora · experimental = core existe, mas exige
 // threads/BIOS e pode falhar · soon = ainda sem core viável no navegador
@@ -13,7 +14,7 @@ const SYSTEMS = [
   { core: 'nds', label: 'Nintendo DS', short: 'NDS', art: 'dual', hue: 190, status: 'ready', exts: ['nds'] },
   { core: 'arcade', label: 'Neo Geo / Arcade', short: 'Arcade', art: 'arcade', hue: 350, status: 'ready', exts: [] },
   { core: 'ps2', label: 'PlayStation 2', short: 'Experimental', art: 'disc', hue: 230, status: 'soon', exts: [] },
-  { core: 'wii', label: 'Nintendo Wii', short: 'Dolphin WASM', art: 'disc', hue: 195, status: 'soon', exts: [], note: 'Wii entrou na grade como "em breve": já existe um Dolphin compilado pra WebAssembly (wasm-dolphin), mas ele é experimental, roda só em Chrome de desktop com WebGPU e ainda não tem Wii Remote — ou seja, jogo de movimento não funciona. A integração vai ser um piloto separado pra não quebrar os consoles que já jogam.' },
+  { core: 'wii', label: 'Nintendo Wii', short: 'Dolphin WASM', art: 'disc', hue: 195, status: 'experimental', panel: true, exts: [], note: 'Wii entrou na grade como "em breve": já existe um Dolphin compilado pra WebAssembly (wasm-dolphin), mas ele é experimental, roda só em Chrome de desktop com WebGPU e ainda não tem Wii Remote — ou seja, jogo de movimento não funciona. A integração vai ser um piloto separado pra não quebrar os consoles que já jogam.' },
   { core: 'atari2600', label: 'Atari 2600', short: 'Atari', art: 'home', hue: 28, status: 'ready', exts: ['a26'] },
   { core: 'nes', label: 'Nintendinho', short: 'NES', art: 'home', hue: 0, status: 'ready', exts: ['nes', 'fds', 'unif'] },
   { core: 'segaMS', label: 'Master System', short: 'Sega', art: 'home', hue: 215, status: 'ready', exts: ['sms'] },
@@ -274,6 +275,10 @@ export default function App() {
     siteGames.filter((g) => (g.core || detectCore(g.file)) === core).length;
 
   const chooseSystem = (system) => {
+    if (system.panel) {
+      document.getElementById('wii')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (system.status === 'soon') {
       setNotice(system.note || `${system.label} ainda não tem core viável no navegador — card fica como "em breve", sem promessa falsa. Os outros já jogam.`);
       return;
@@ -345,6 +350,8 @@ export default function App() {
         </div>
       </section>
 
+      <WiiPanel />
+
       <AdSlot position="top" />
 
       <section
@@ -363,7 +370,7 @@ export default function App() {
             Console
             <select value={manualCore} onChange={(e) => setManualCore(e.target.value)}>
               <option value="auto">Detectar pela extensão</option>
-              {SYSTEMS.filter((s) => s.status !== 'soon').map((s) => (
+              {SYSTEMS.filter((s) => s.status !== 'soon' && !s.panel).map((s) => (
                 <option key={s.core} value={s.core}>{s.label}{s.status === 'experimental' ? ' (experimental)' : ''}</option>
               ))}
             </select>
