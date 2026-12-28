@@ -25,6 +25,28 @@ const SYSTEMS = [
 
 const STATUS_LABEL = { ready: 'Jogável', experimental: 'Experimental', soon: 'Em breve' };
 
+// Fotos reais dos consoles, hospedadas no Wikimedia Commons (créditos em CREDITOS.md).
+const CONSOLE_IMAGES = {
+  snes: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Nintendo-Super-NES-Console-FL.jpg/960px-Nintendo-Super-NES-Console-FL.jpg?utm_source=en.wikibooks.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  segaMD: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/MiNe-M_100-6588U_%2848881026217%29.jpg/1280px-MiNe-M_100-6588U_%2848881026217%29.jpg?utm_source=en.wikibooks.org&utm_campaign=index&utm_content=thumbnail',
+  psx: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/PlayStation-SCPH-1000-with-Controller.jpg/1920px-PlayStation-SCPH-1000-with-Controller.jpg',
+  n64: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Nintendo-64-Console-FL.jpg/960px-Nintendo-64-Console-FL.jpg?utm_source=en.wikibooks.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  gba: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Nintendo-Game-Boy-Advance-White-FL.jpg/960px-Nintendo-Game-Boy-Advance-White-FL.jpg?utm_source=en.wikibooks.org&utm_campaign=index&utm_content=thumbnail',
+  psp: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Psp-1000.jpg/1280px-Psp-1000.jpg',
+  nds: 'https://upload.wikimedia.org/wikipedia/commons/d/d6/Nintendo_DS_Lite_side.jpg',
+  arcade: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Neo-Geo-AES-BL.jpg/960px-Neo-Geo-AES-BL.jpg?utm_source=en.wikibooks.org&utm_campaign=index&utm_content=thumbnail',
+  ps2: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/PS2-Versions.jpg/1280px-PS2-Versions.jpg',
+  atari2600: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Atari-2600-Light-Sixer-FL.jpg/1280px-Atari-2600-Light-Sixer-FL.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail',
+  nes: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/NES-Console-Set.png/500px-NES-Console-Set.png?utm_source=fr.wikibooks.org&utm_campaign=parser&utm_content=thumbnail',
+  segaMS: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Sega-Master-System-Console-FL.jpg/960px-Sega-Master-System-Console-FL.jpg?utm_source=en.wikibooks.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  segaSaturn: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Sega-Saturn-JP-Console-Mk1-03.jpg/960px-Sega-Saturn-JP-Console-Mk1-03.jpg?utm_source=en.wikibooks.org&utm_campaign=index&utm_content=thumbnail',
+  segaGG: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Sega-Game-Gear-Handheld-01.jpg/960px-Sega-Game-Gear-Handheld-01.jpg?utm_source=en.wikibooks.org&utm_campaign=imageinfo&utm_content=thumbnail',
+  gb: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Nintendo-Game-Boy-Color-FL.png/960px-Nintendo-Game-Boy-Color-FL.png',
+  segaCD: 'https://upload.wikimedia.org/wikipedia/commons/d/dd/Sega_Multi_Mega.jpg',
+  c64: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Commodore64.jpg/960px-Commodore64.jpg',
+  msx: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Sony_HitBit_HB-10P_%28White_Background%29.jpg/1280px-Sony_HitBit_HB-10P_%28White_Background%29.jpg',
+};
+
 const EXT_TO_CORE = Object.fromEntries(
   SYSTEMS.flatMap((s) => s.exts.map((ext) => [ext, s.core])),
 );
@@ -298,6 +320,15 @@ export default function App() {
               >
                 <span className="console-thumb" style={{ '--hue': s.hue }}>
                   <ConsoleArt system={s} />
+                  {CONSOLE_IMAGES[s.core] && (
+                    <img
+                      className="console-photo"
+                      src={CONSOLE_IMAGES[s.core]}
+                      alt={`Foto do console ${s.label}`}
+                      loading="lazy"
+                      onError={(e) => { e.currentTarget.remove(); }}
+                    />
+                  )}
                   <span className={`badge ${s.status}`}>{STATUS_LABEL[s.status]}</span>
                 </span>
                 <strong>{s.label}</strong>
@@ -433,7 +464,7 @@ export default function App() {
       </section>
 
       <footer>
-        <span>Feito com React (Vite) + EmulatorJS (RetroArch/WebAssembly) rodando num iframe isolado, do jeito que a documentação recomenda pra SPA.</span>
+        <span>Feito com React (Vite) + EmulatorJS (RetroArch/WebAssembly) rodando num iframe isolado, do jeito que a documentação recomenda pra SPA. Fotos dos consoles: Wikimedia Commons (créditos no repositório).</span>
       </footer>
     </main>
   );
