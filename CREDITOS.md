@@ -22,4 +22,6 @@ Arquivo de origem de cada uma:
 - **c64**: [Commodore64.jpg](https://commons.wikimedia.org/wiki/File:Commodore64.jpg)
 - **msx**: [Sony_HitBit_HB-10P_%28White_Background%29.jpg](https://commons.wikimedia.org/wiki/File:Sony_HitBit_HB-10P_%28White_Background%29.jpg)
 
+- **wii**: [Wii_Wiimotew.jpg](https://commons.wikimedia.org/wiki/File:Wii_Wiimotew.jpg)
+
 Confira a licença de cada arquivo na página dele no Commons antes de reutilizar fora deste site.

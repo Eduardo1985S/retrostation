@@ -13,6 +13,7 @@ const SYSTEMS = [
   { core: 'nds', label: 'Nintendo DS', short: 'NDS', art: 'dual', hue: 190, status: 'ready', exts: ['nds'] },
   { core: 'arcade', label: 'Neo Geo / Arcade', short: 'Arcade', art: 'arcade', hue: 350, status: 'ready', exts: [] },
   { core: 'ps2', label: 'PlayStation 2', short: 'Experimental', art: 'disc', hue: 230, status: 'soon', exts: [] },
+  { core: 'wii', label: 'Nintendo Wii', short: 'Dolphin WASM', art: 'disc', hue: 195, status: 'soon', exts: [], note: 'Wii entrou na grade como "em breve": já existe um Dolphin compilado pra WebAssembly (wasm-dolphin), mas ele é experimental, roda só em Chrome de desktop com WebGPU e ainda não tem Wii Remote — ou seja, jogo de movimento não funciona. A integração vai ser um piloto separado pra não quebrar os consoles que já jogam.' },
   { core: 'atari2600', label: 'Atari 2600', short: 'Atari', art: 'home', hue: 28, status: 'ready', exts: ['a26'] },
   { core: 'nes', label: 'Nintendinho', short: 'NES', art: 'home', hue: 0, status: 'ready', exts: ['nes', 'fds', 'unif'] },
   { core: 'segaMS', label: 'Master System', short: 'Sega', art: 'home', hue: 215, status: 'ready', exts: ['sms'] },
@@ -37,6 +38,7 @@ const CONSOLE_IMAGES = {
   nds: 'https://upload.wikimedia.org/wikipedia/commons/d/d6/Nintendo_DS_Lite_side.jpg',
   arcade: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Neo-Geo-AES-BL.jpg/960px-Neo-Geo-AES-BL.jpg?utm_source=en.wikibooks.org&utm_campaign=index&utm_content=thumbnail',
   ps2: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/PS2-Versions.jpg/1280px-PS2-Versions.jpg',
+  wii: 'https://upload.wikimedia.org/wikipedia/commons/7/76/Wii_Wiimotew.jpg?utm_source=es.wikibooks.org&utm_campaign=index&utm_content=thumbnail_unscaled',
   atari2600: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Atari-2600-Light-Sixer-FL.jpg/1280px-Atari-2600-Light-Sixer-FL.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail',
   nes: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/NES-Console-Set.png/500px-NES-Console-Set.png?utm_source=fr.wikibooks.org&utm_campaign=parser&utm_content=thumbnail',
   segaMS: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Sega-Master-System-Console-FL.jpg/960px-Sega-Master-System-Console-FL.jpg?utm_source=en.wikibooks.org&utm_campaign=imageinfo&utm_content=thumbnail',
@@ -273,7 +275,7 @@ export default function App() {
 
   const chooseSystem = (system) => {
     if (system.status === 'soon') {
-      setNotice(`${system.label} ainda não tem core viável no navegador — card fica como "em breve", sem promessa falsa. Os outros já jogam.`);
+      setNotice(system.note || `${system.label} ainda não tem core viável no navegador — card fica como "em breve", sem promessa falsa. Os outros já jogam.`);
       return;
     }
     setManualCore(system.core);
@@ -473,7 +475,7 @@ export default function App() {
         <details><summary>Meu jogo é enviado pra algum servidor?</summary>
           <p>Não. O arquivo fica guardado só no seu aparelho, no armazenamento local do navegador, junto com os saves. Se você limpar os dados do site, a biblioteca local some — exporte os saves pelo menu do emulador antes.</p></details>
         <details><summary>Quais consoles funcionam melhor?</summary>
-          <p>Os de 8 e 16 bits (NES, Master System, Mega Drive, Super Nintendo, Game Boy) rodam lisos em praticamente qualquer aparelho. Nintendo 64, DS e PlayStation pedem um celular ou computador mais forte. PSP, Saturn e Sega CD estão como experimentais, e PS2/MSX ainda não têm emulação viável no navegador.</p></details>
+          <p>Os de 8 e 16 bits (NES, Master System, Mega Drive, Super Nintendo, Game Boy) rodam lisos em praticamente qualquer aparelho. Nintendo 64, DS e PlayStation pedem um celular ou computador mais forte. PSP, Saturn e Sega CD estão como experimentais. PS2 e MSX ainda não têm emulação viável no navegador, e o Wii está como “em breve”: já existe um Dolphin em WebAssembly, mas é experimental, só em Chrome de desktop e sem Wii Remote por enquanto.</p></details>
         <details><summary>Dá pra jogar com controle?</summary>
           <p>Dá. Controle USB ou Bluetooth é reconhecido pelo navegador; no celular, o próprio emulador mostra os botões na tela. Clique na tela do jogo pra o teclado responder, e o mapeamento pode ser ajustado no menu do player.</p></details>
         <details><summary>O site distribui jogos?</summary>
