@@ -47,6 +47,9 @@
           window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
           window.EJS_language = 'pt-BR';
           window.EJS_startOnLoaded = true;
+          // PSP exige threads (SharedArrayBuffer); sem os headers certos o
+          // próprio emulador avisa. Os demais cores rodam sem isso.
+          if (core === 'psp') window.EJS_threads = true;
           window.EJS_onGameStart = function () { status.remove(); };
 
           var loader = document.createElement('script');

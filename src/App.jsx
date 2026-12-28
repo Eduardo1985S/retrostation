@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+// status: ready = jogável agora · experimental = core existe, mas exige
+// threads/BIOS e pode falhar · soon = ainda sem core viável no navegador
 const SYSTEMS = [
-  { core: 'nes', label: 'NES / Famicom', exts: ['nes', 'fds', 'unif'] },
-  { core: 'snes', label: 'Super Nintendo', exts: ['sfc', 'smc', 'fig', 'swc'] },
-  { core: 'gb', label: 'Game Boy / Color', exts: ['gb', 'gbc'] },
-  { core: 'gba', label: 'Game Boy Advance', exts: ['gba'] },
-  { core: 'n64', label: 'Nintendo 64', exts: ['n64', 'z64', 'v64'] },
-  { core: 'nds', label: 'Nintendo DS', exts: ['nds'] },
-  { core: 'segaMD', label: 'Mega Drive / Genesis', exts: ['md', 'gen', 'smd'] },
-  { core: 'segaMS', label: 'Master System', exts: ['sms'] },
-  { core: 'segaGG', label: 'Game Gear', exts: ['gg'] },
-  { core: 'psx', label: 'PlayStation 1', exts: ['cue', 'chd', 'pbp'] },
-  { core: 'arcade', label: 'Arcade (MAME/FBNeo)', exts: [] },
+  { core: 'snes', label: 'Super Nintendo', short: 'SNES', art: 'home', hue: 265, status: 'ready', exts: ['sfc', 'smc', 'fig', 'swc'] },
+  { core: 'segaMD', label: 'Mega Drive', short: 'Genesis', art: 'home', hue: 220, status: 'ready', exts: ['md', 'gen', 'smd'] },
+  { core: 'psx', label: 'PlayStation', short: 'PS1', art: 'disc', hue: 210, status: 'ready', exts: ['cue', 'chd', 'pbp'] },
+  { core: 'n64', label: 'Nintendo 64', short: 'N64', art: 'home', hue: 160, status: 'ready', exts: ['n64', 'z64', 'v64'] },
+  { core: 'gba', label: 'Game Boy Advance', short: 'GBA', art: 'handheld', hue: 255, status: 'ready', exts: ['gba'] },
+  { core: 'psp', label: 'PSP', short: 'PlayStation Portable', art: 'handheld', hue: 200, status: 'experimental', exts: ['cso'] },
+  { core: 'nds', label: 'Nintendo DS', short: 'NDS', art: 'dual', hue: 190, status: 'ready', exts: ['nds'] },
+  { core: 'arcade', label: 'Neo Geo / Arcade', short: 'Arcade', art: 'arcade', hue: 350, status: 'ready', exts: [] },
+  { core: 'ps2', label: 'PlayStation 2', short: 'Experimental', art: 'disc', hue: 230, status: 'soon', exts: [] },
+  { core: 'atari2600', label: 'Atari 2600', short: 'Atari', art: 'home', hue: 28, status: 'ready', exts: ['a26'] },
+  { core: 'nes', label: 'Nintendinho', short: 'NES', art: 'home', hue: 0, status: 'ready', exts: ['nes', 'fds', 'unif'] },
+  { core: 'segaMS', label: 'Master System', short: 'Sega', art: 'home', hue: 215, status: 'ready', exts: ['sms'] },
+  { core: 'segaSaturn', label: 'Sega Saturn', short: 'Saturn', art: 'disc', hue: 240, status: 'experimental', exts: [] },
+  { core: 'segaGG', label: 'Game Gear', short: 'Sega', art: 'handheld', hue: 205, status: 'ready', exts: ['gg'] },
+  { core: 'gb', label: 'Game Boy Color', short: 'GB / GBC', art: 'handheld', hue: 130, status: 'ready', exts: ['gb', 'gbc'] },
+  { core: 'segaCD', label: 'Sega CD', short: 'Mega CD', art: 'disc', hue: 275, status: 'experimental', exts: [] },
+  { core: 'c64', label: 'Commodore 64', short: 'C64', art: 'keyboard', hue: 35, status: 'ready', exts: ['d64', 't64', 'prg', 'crt'] },
+  { core: 'msx', label: 'MSX', short: 'Em estudo', art: 'keyboard', hue: 175, status: 'soon', exts: [] },
 ];
+
+const STATUS_LABEL = { ready: 'Jogável', experimental: 'Experimental', soon: 'Em breve' };
 
 const EXT_TO_CORE = Object.fromEntries(
   SYSTEMS.flatMap((s) => s.exts.map((ext) => [ext, s.core])),
@@ -31,6 +42,71 @@ function formatSize(bytes) {
   if (!bytes) return '';
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+/* Arte original em SVG por tipo de aparelho — sem foto/logo de fabricante.
+   Pra trocar por foto depois, basta renderizar <img> aqui no lugar do SVG. */
+function ConsoleArt({ system }) {
+  const c = `hsl(${system.hue} 75% 62%)`;
+  const dark = `hsl(${system.hue} 45% 22%)`;
+  const common = { fill: 'none', stroke: c, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  return (
+    <svg viewBox="0 0 200 120" className="console-art" aria-hidden="true">
+      <circle cx="168" cy="24" r="34" fill={c} opacity="0.14" />
+      <circle cx="26" cy="102" r="26" fill={c} opacity="0.1" />
+      {system.art === 'handheld' && (
+        <g>
+          <rect x="42" y="34" width="116" height="56" rx="26" fill={dark} stroke={c} strokeWidth="3" />
+          <rect x="76" y="45" width="48" height="34" rx="4" fill={c} opacity="0.35" />
+          <path d="M58 56v12M52 62h12" {...common} />
+          <circle cx="140" cy="57" r="4" fill={c} /><circle cx="149" cy="66" r="4" fill={c} opacity="0.6" />
+        </g>
+      )}
+      {system.art === 'dual' && (
+        <g>
+          <rect x="58" y="18" width="84" height="42" rx="7" fill={dark} stroke={c} strokeWidth="3" />
+          <rect x="70" y="26" width="60" height="26" rx="3" fill={c} opacity="0.35" />
+          <rect x="52" y="64" width="96" height="42" rx="7" fill={dark} stroke={c} strokeWidth="3" />
+          <rect x="70" y="72" width="60" height="26" rx="3" fill={c} opacity="0.22" />
+        </g>
+      )}
+      {system.art === 'arcade' && (
+        <g>
+          <path d="M68 108V30l14-14h44l10 22v70" fill={dark} stroke={c} strokeWidth="3" strokeLinejoin="round" />
+          <rect x="80" y="28" width="44" height="34" rx="4" fill={c} opacity="0.35" />
+          <path d="M76 78h52" {...common} />
+          <circle cx="88" cy="90" r="5" fill={c} /><circle cx="108" cy="90" r="5" fill={c} opacity="0.6" />
+          <path d="M120 84v-12" {...common} /><circle cx="120" cy="69" r="5" fill={c} />
+        </g>
+      )}
+      {system.art === 'disc' && (
+        <g>
+          <rect x="38" y="66" width="124" height="30" rx="9" fill={dark} stroke={c} strokeWidth="3" />
+          <circle cx="100" cy="52" r="34" fill={dark} stroke={c} strokeWidth="3" />
+          <circle cx="100" cy="52" r="20" fill="none" stroke={c} strokeWidth="2" opacity="0.55" />
+          <circle cx="100" cy="52" r="6" fill={c} />
+          <circle cx="146" cy="81" r="4" fill={c} />
+        </g>
+      )}
+      {system.art === 'keyboard' && (
+        <g>
+          <rect x="34" y="48" width="132" height="48" rx="9" fill={dark} stroke={c} strokeWidth="3" />
+          {[0, 1, 2].map((row) => [0, 1, 2, 3, 4, 5].map((col) => (
+            <rect key={`${row}-${col}`} x={46 + col * 19} y={58 + row * 12} width="13" height="7" rx="2" fill={c} opacity={0.25 + row * 0.18} />
+          )))}
+        </g>
+      )}
+      {system.art === 'home' && (
+        <g>
+          <rect x="36" y="58" width="128" height="38" rx="10" fill={dark} stroke={c} strokeWidth="3" />
+          <rect x="70" y="38" width="60" height="30" rx="5" fill={dark} stroke={c} strokeWidth="3" />
+          <rect x="82" y="46" width="36" height="8" rx="2" fill={c} opacity="0.45" />
+          <circle cx="54" cy="77" r="5" fill={c} /><circle cx="146" cy="77" r="5" fill={c} opacity="0.6" />
+          <path d="M82 77h36" {...common} opacity="0.7" />
+        </g>
+      )}
+    </svg>
+  );
 }
 
 /* ---------- IndexedDB: biblioteca local (a ROM nunca sai do aparelho) ---------- */
@@ -168,6 +244,25 @@ export default function App() {
     return `/player.html?${q.toString()}`;
   }, [playing]);
 
+  const gameCount = (core) =>
+    library.filter((g) => g.core === core).length +
+    siteGames.filter((g) => (g.core || detectCore(g.file)) === core).length;
+
+  const chooseSystem = (system) => {
+    if (system.status === 'soon') {
+      setNotice(`${system.label} ainda não tem core viável no navegador — card fica como "em breve", sem promessa falsa. Os outros já jogam.`);
+      return;
+    }
+    setManualCore(system.core);
+    setError('');
+    setNotice(
+      system.status === 'experimental'
+        ? `${system.label} selecionado (experimental: pode pedir BIOS/threads e falhar em alguns aparelhos). Carregue o jogo abaixo.`
+        : `${system.label} selecionado. Agora arraste ou escolha a ROM abaixo.`,
+    );
+    document.getElementById('carregar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   const goFullscreen = () => {
     const el = stageRef.current;
     if (el?.requestFullscreen) el.requestFullscreen().catch(() => {});
@@ -183,12 +278,41 @@ export default function App() {
           Teclado, controle USB/Bluetooth e botões na tela do celular funcionam —
           e o arquivo fica só no seu aparelho, nada é enviado pra servidor.
         </p>
-        <div className="chips" aria-label="Consoles suportados">
-          {SYSTEMS.map((s) => <span key={s.core} className="chip">{s.label}</span>)}
-        </div>
       </header>
 
+      <section className="consoles" aria-label="Consoles">
+        <div className="consoles-head">
+          <h2>Escolha seu console</h2>
+          <span>Toque num card pra selecionar e carregar o jogo dele. O selo mostra o que já joga, o que é experimental e o que ainda vem aí.</span>
+        </div>
+        <div className="console-grid">
+          {SYSTEMS.map((s) => {
+            const count = gameCount(s.core);
+            return (
+              <button
+                key={s.core}
+                type="button"
+                className={`console-card ${manualCore === s.core ? 'selected' : ''} ${s.status}`}
+                onClick={() => chooseSystem(s)}
+                aria-pressed={manualCore === s.core}
+              >
+                <span className="console-thumb" style={{ '--hue': s.hue }}>
+                  <ConsoleArt system={s} />
+                  <span className={`badge ${s.status}`}>{STATUS_LABEL[s.status]}</span>
+                </span>
+                <strong>{s.label}</strong>
+                <span className="console-short">{s.short}</span>
+                <span className="console-meta">
+                  {count > 0 ? `${count} ${count === 1 ? 'jogo' : 'jogos'}` : s.exts.length ? s.exts.map((e) => `.${e}`).join(' ') : 'escolha manual'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <section
+        id="carregar"
         className={`dropzone ${dragging ? 'dragging' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -203,8 +327,8 @@ export default function App() {
             Console
             <select value={manualCore} onChange={(e) => setManualCore(e.target.value)}>
               <option value="auto">Detectar pela extensão</option>
-              {SYSTEMS.map((s) => (
-                <option key={s.core} value={s.core}>{s.label}</option>
+              {SYSTEMS.filter((s) => s.status !== 'soon').map((s) => (
+                <option key={s.core} value={s.core}>{s.label}{s.status === 'experimental' ? ' (experimental)' : ''}</option>
               ))}
             </select>
           </label>
