@@ -133,6 +133,11 @@ footer { color: var(--muted); text-align: center; font-size: 0.88rem; line-heigh
 .wii-stage { border: 1px dashed var(--border); border-radius: 14px; padding: 1.2rem; display: grid; gap: 0.6rem; justify-items: center; text-align: center; }
 .wii-stage span { color: var(--muted); line-height: 1.5; max-width: 560px; }
 .wii-error { color: #f87171 !important; }
+.wii-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; }
+.wii-player { display: grid; gap: 0.6rem; justify-items: center; }
+.wii-player iframe { width: 100%; height: min(78vh, 760px); border: 1px solid var(--border); border-radius: 14px; background: #000; }
+.wii-player span, .wii-credit { color: var(--muted); font-size: 0.9rem; line-height: 1.5; text-align: center; }
+.wii-credit a { color: var(--muted); }
 .ad-slot { display: grid; gap: 0.3rem; }
 .ad-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
 .faq { background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; padding: 1rem 1.2rem; }

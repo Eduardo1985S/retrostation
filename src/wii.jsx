@@ -27,6 +27,9 @@ function checkCapabilities() {
 export function WiiPanel() {
   const [caps, setCaps] = useState([]);
   const [disc, setDisc] = useState(null);
+  const [engineOn, setEngineOn] = useState(false);
+  const frameRef = useRef(null);
+  const pendingDisc = useRef(null);
   const [error, setError] = useState('');
   const fileRef = useRef(null);
 
@@ -50,6 +53,25 @@ export function WiiPanel() {
     }
     setError('');
     setDisc(file);
+    pendingDisc.current = file;
+    setEngineOn(true);
+  };
+
+  const deliverDisc = () => {
+    const file = pendingDisc.current;
+    const frame = frameRef.current;
+    if (!file || !frame?.contentWindow) return;
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const doc = frame.contentWindow.document;
+      for (const type of ['dragenter', 'dragover', 'drop']) {
+        doc.body.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      }
+      pendingDisc.current = null;
+    } catch {
+      /* se o motor não aceitar o drop sintético, o usuário solta o arquivo dentro do player */
+    }
   };
 
   return (
@@ -73,6 +95,23 @@ export function WiiPanel() {
         ))}
       </ul>
 
+      {engineOn ? (
+        <div className="wii-player">
+          <iframe
+            ref={frameRef}
+            src="/dolphin/index.html"
+            title="Motor Dolphin — Wii e GameCube"
+            allow="autoplay; fullscreen; gamepad"
+            onLoad={() => setTimeout(deliverDisc, 1500)}
+          />
+          <span>
+            Motor ligado{disc ? ` com ${disc.name}` : ''}. Se o jogo não começar sozinho,
+            arraste a imagem do disco pra dentro do player ou use o botão de abrir disco dele.
+            Clique no player pra capturar teclado e controle.
+          </span>
+          <button type="button" onClick={() => setEngineOn(false)}>Desligar motor</button>
+        </div>
+      ) : (
       <div className="wii-stage">
         {disc ? (
           <>
@@ -80,19 +119,22 @@ export function WiiPanel() {
             <span>
               {(disc.size / (1024 * 1024)).toFixed(0)} MB · disco reconhecido e guardado só neste aparelho.
               {ready
-                ? ' Seu navegador passa nos requisitos — o motor Dolphin entra aqui na próxima etapa da integração.'
+                ? ' Seu navegador passa nos requisitos — ligando o motor…'
                 : ' Mas este navegador não passa nos requisitos acima; abra no Chrome de um computador.'}
             </span>
           </>
         ) : (
           <>
             <strong>Nenhum disco carregado</strong>
-            <span>Escolha a imagem do seu jogo de Wii ou GameCube (.iso, .wbfs, .rvz, .ciso).</span>
+            <span>Escolha a imagem do seu jogo de Wii ou GameCube (.iso, .wbfs, .rvz, .ciso) — o motor liga aqui mesmo, na página.</span>
           </>
         )}
-        <button type="button" className="primary" onClick={() => fileRef.current?.click()}>
-          Escolher disco de Wii/GameCube
-        </button>
+        <div className="wii-actions">
+          <button type="button" className="primary" onClick={() => fileRef.current?.click()}>
+            Escolher disco e ligar o motor
+          </button>
+          <button type="button" onClick={() => setEngineOn(true)}>Só ligar o motor</button>
+        </div>
         <input
           ref={fileRef}
           type="file"
@@ -102,6 +144,10 @@ export function WiiPanel() {
         />
         {error && <span className="wii-error">{error}</span>}
       </div>
+      )}
+      <span className="wii-credit">
+        Motor: <a href="https://github.com/dougchansan/wasm-dolphin" target="_blank" rel="noreferrer">wasm-dolphin</a> (Dolphin em WebAssembly, GPLv2+), versão pinada buscada no build. Projeto independente, sem vínculo com a Nintendo.
+      </span>
     </section>
   );
 }
