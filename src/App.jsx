@@ -204,6 +204,14 @@ export default function App() {
     if (!list.length) return;
     let lastPlayable = null;
     for (const file of list) {
+      const ext = file.name.split('.').pop()?.toLowerCase();
+      if (['wbfs', 'rvz', 'ciso', 'gcz', 'wia', 'gcm', 'dol'].includes(ext)) {
+        window.dispatchEvent(new CustomEvent('retrostation:wii-disc', { detail: file }));
+        setError('');
+        setNotice(`"${file.name}" é disco de Wii/GameCube — mandei pro painel do Wii aqui na mesma página.`);
+        document.getElementById('wii')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        continue;
+      }
       const core = manualCore !== 'auto' ? manualCore : detectCore(file.name);
       if (!core) {
         setError(

@@ -32,6 +32,12 @@ export function WiiPanel() {
 
   useEffect(() => { setCaps(checkCapabilities()); }, []);
 
+  useEffect(() => {
+    const onDisc = (e) => pickDisc(e.detail);
+    window.addEventListener('retrostation:wii-disc', onDisc);
+    return () => window.removeEventListener('retrostation:wii-disc', onDisc);
+  }, []);
+
   const ready = caps.length > 0 && caps.every((c) => c.ok);
 
   const pickDisc = (file) => {
