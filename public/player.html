@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetroStation — player</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+      #game { width: 100%; height: 100%; }
+      #status {
+        position: fixed; inset: 0; display: grid; place-content: center; text-align: center;
+        color: #eef2ff; font-family: system-ui, sans-serif; padding: 1.5rem; line-height: 1.55;
+      }
+      #status small { color: #a7b1cc; }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="status">Carregando o emulador…<br /><small>Na primeira vez o core do console é baixado; depois fica em cache.</small></div>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var id = params.get('id');
+        var src = params.get('src');
+        var core = params.get('core') || 'nes';
+        var name = params.get('name') || 'jogo';
+        var status = document.getElementById('status');
+
+        function fail(msg) {
+          status.innerHTML = msg + '<br /><small>Volte pra biblioteca e tente abrir o jogo de novo.</small>';
+        }
+
+        function numericId(text) {
+          var hash = 0;
+          for (var i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+          return hash || 1;
+        }
+
+        function start(gameUrl, sizeHint) {
+          window.EJS_player = '#game';
+          window.EJS_core = core;
+          window.EJS_gameName = name.replace(/\.[^.]+$/, '');
+          window.EJS_gameID = numericId(core + ':' + name + ':' + (sizeHint || ''));
+          // File = ROM local (IndexedDB, nunca sai do aparelho).
+          // String = jogo que vai junto do site em /roms/ (GitHub -> Vercel).
+          window.EJS_gameUrl = gameUrl;
+          window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+          window.EJS_language = 'pt-BR';
+          window.EJS_startOnLoaded = true;
+          window.EJS_onGameStart = function () { status.remove(); };
+
+          var loader = document.createElement('script');
+          loader.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+          loader.onerror = function () {
+            fail('Não consegui baixar o emulador (CDN do EmulatorJS). Confira a conexão.');
+          };
+          document.body.appendChild(loader);
+          // Se o jogo já abriu na tela de "play" do emulador, some com o aviso.
+          setTimeout(function () { if (status.isConnected) status.remove(); }, 20000);
+        }
+
+        if (src) { start(src, src); return; }
+        if (!id) { fail('Nenhum jogo foi selecionado.'); return; }
+
+        var req = indexedDB.open('retrostation-db', 1);
+        req.onerror = function () { fail('Não consegui abrir a biblioteca local deste navegador.'); };
+        req.onsuccess = function () {
+          var db = req.result;
+          var get = db.transaction('roms', 'readonly').objectStore('roms').get(id);
+          get.onerror = function () { fail('Não consegui ler essa ROM da biblioteca local.'); };
+          get.onsuccess = function () {
+            var row = get.result;
+            if (!row || !row.blob) { fail('Essa ROM não está mais na biblioteca local.'); return; }
+            var file = row.blob instanceof File
+              ? row.blob
+              : new File([row.blob], row.name || name);
+            start(file, file.size);
+          };
+        };
+      })();
+    </script>
+  </body>
+</html>
